@@ -21,7 +21,7 @@ bun test backend/unit.test.ts
 (cd dist && sha256sum -c jan-offline-0.8.8-dopame.4-linux-x86_64.tar.gz.sha256)
 ```
 
-构建核对 Git 树中直接复用的 21 个上游文件，使用 Bun 锁文件构建前端，由 acdev 产出桌面清单和后端，再加入安装材料。模型在完整源码交付中已包含。只从 Git 获取的工作树在构建时获取固定模型版本并校验 SHA‑256。已有缓存可通过 `JAN_PAYLOAD_CACHE` 提供与 payload 相同结构的目录。引擎对应源码、固定版本和重编方式见 engine/。Jan 和 Qwen 模型使用 Apache‑2.0，llama.cpp 使用 MIT，并随包分发各自署名与第三方许可。
+构建核对 Git 树中直接复用的 21 个上游文件，使用 Bun 锁文件构建前端，由 acdev 产出桌面清单和后端，再加入安装材料。安装包随附 GGUF。用 Git 工作树或 Git bundle 构建时，构建脚本获取固定模型版本并校验 SHA‑256。已有模型可通过 `JAN_PAYLOAD_CACHE` 复用，缓存目录沿用 payload 的结构。引擎对应源码、固定版本和重编方式见 engine/。Jan 和 Qwen 模型使用 Apache‑2.0，llama.cpp 使用 MIT，并随包分发各自署名与第三方许可。
 
 ## 核心四项和总管语义操作
 
@@ -41,7 +41,9 @@ bun test backend/unit.test.ts
 | `create_conversation`、`rename_conversation` | 输入标题或会话 ID 与标题，返回原生存储的会话 ID、标题。 | J3 |
 | `set_sampling` | 输入 `temperature` 和 `max_tokens`，保存供下一次生成使用。 | J4 |
 
-在支持动作的 Dopame 会话中，用 `acdev action jan-offline load_model '{"modelId":"qwen-offline"}' --session vm` 验证官方入口。官方桌面模块暂时不可用时，Jan 的四项界面流程仍然可运行。
+在支持动作的 Dopame 会话中，用 `acdev action jan-offline load_model '{"modelId":"qwen-offline"}' --session vm` 验证官方入口。
+
+在 12 月 3 日镜像的实测会话中，确认来宾 HTTPS 连通后，总管在纯文本对照中仍报通用错误。这次未进入总管打开 Jan 的阶段。Jan 的离线界面验收直接从系统桌面打开应用。
 
 ## 原创功能
 
