@@ -26,7 +26,7 @@ bun test backend/unit.test.ts
 ## 核心四项和总管语义操作
 
 1. 用应用列表的 **Jan** 打开应用，点击 **Model Hub**。找到 **Qwen2.5-0.5B-Instruct Q4_K_M**，点击 **Load**，等状态显示 **loaded**。
-2. 在 **Parameters** 将 **Max Output Tokens** 设为 96。点击 **New Chat**，在 **Ask Jan anything** 输入足够长的请求，通过 **Send message** 发送。在 **Response complete** 前阅读至少两次正文增长。另把上限提高到 512，发送长请求，在文字出现后点击 **Stop generation**。页面显示 **Generation stopped** 后发送新消息，核对仍能回复。
+2. 在 **Model Hub** 加载模型后，按 **New Chat → Parameters** 进入聊天页并打开参数面板。将 **Max Output Tokens** 设为 96，点击 **Save**，确认显示 **Saved**。在 **Ask Jan anything** 输入足够长的请求，通过 **Send message** 发送。在 **Response complete** 前阅读至少两次正文增长。另将上限提高到 512，点击 **Save** 并确认显示 **Saved**，发送长请求，在文字出现后点击 **Stop generation**。页面显示 **Generation stopped** 后发送新消息，核对仍能回复。
 3. 新建两个会话并输入不同的标记。打开会话的 **…** 菜单，用 **Rename** 提交一个新标题，用 **Delete** 和确认对话框删除另一个。保存一项采样设置，关闭最后一个 Jan 窗口，再从应用列表打开，核对名称、消息和设置，以及被删除的会话已消失。
 4. 打开 **Parameters**，设置 **Temperature** 和 **Max Output Tokens**，点 **Save**。用相同提示和温度分别测试 7 和 17 的上限。引擎返回的槽参数和实际 token 用量保存在应用数据目录的 `jan/backend.jsonl`。两遍使用同一安装和账号，第二遍先在保留的会话继续生成，并核对第一遍保存的参数。
 
