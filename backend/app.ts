@@ -336,13 +336,13 @@ export async function createApp(dataRoot: string, directory: string) {
         return json({ error: fail(error) }, error instanceof AppError ? error.status : 500);
       }
     },
-    async close() {
+    async close({ hostEnding = false } = {}) {
       if (closed) return;
       closed = true;
       clearInterval(expireStreams);
       const running = active;
       running?.abort.abort();
-      await engine.close();
+      await engine.close({ hostEnding });
       await running?.finished;
       store.close();
       log('app_stopped');

@@ -72,6 +72,7 @@ export class Engine {
   #loadingId?: string;
   #error?: string;
   #closed = false;
+  #hostEnding = false;
 
   constructor(readonly directory: string, readonly data: string, readonly log: Log) {}
 
@@ -184,7 +185,7 @@ export class Engine {
       if (stopped) throw new Error(`llama-server exited (${stopped.spawnError ?? stopped.exitCode ?? stopped.signal})`);
       throw new Error('llama-server startup cancelled or timed out');
     } catch (error) {
-      await child?.stop({ graceMs: 1800 });
+      if (child) await this.#stopChild(child);
       throw error;
     } finally {
       if (!adopted) await clean();
@@ -260,12 +261,19 @@ export class Engine {
       reason: choice.finish_reason };
   }
 
-  async close() {
+  async #stopChild(child: ReturnType<typeof openProcess>) {
+    // acdes can signal the app's process group before the Bun handler runs.
+    if (this.#hostEnding) await Promise.race([child.done, Bun.sleep(800)]);
+    await child.stop({ graceMs: 1800 });
+  }
+
+  async close({ hostEnding = false } = {}) {
     this.#closed = true;
+    this.#hostEnding = hostEnding;
     const engine = this.#process;
     this.#process = undefined;
     if (engine) {
-      await engine.child.stop({ graceMs: 1800 });
+      await this.#stopChild(engine.child);
       await engine.finished;
     }
     await this.#start?.catch(() => {});

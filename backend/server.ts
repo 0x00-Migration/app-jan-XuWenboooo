@@ -25,12 +25,18 @@ function persistentData(directory: string) {
 
 const app = await createApp(persistentData(configuredData), payload);
 
-async function stop() {
-  await app.close();
-  process.exit(0);
+let stopping: Promise<never> | undefined;
+function stop() {
+  stopping ??= app.close({ hostEnding: true }).then(
+    () => process.exit(0),
+    error => {
+      console.error('Jan shutdown failed.', error);
+      process.exit(1);
+    },
+  );
 }
 
-process.once('SIGTERM', () => void stop());
-process.once('SIGINT', () => void stop());
+process.on('SIGTERM', stop);
+process.on('SIGINT', stop);
 
 export default { fetch: app.fetch };
