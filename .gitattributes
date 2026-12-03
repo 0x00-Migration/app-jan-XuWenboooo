@@ -5,3 +5,4 @@
 *.zip -text
 /upstream/port-source/** -text
 /payload/bin/llama-server -text
+/README.md -text
