@@ -1,0 +1,230 @@
+{
+  "type": "app",
+  "id": "jan-offline",
+  "label": "Jan",
+  "entry": "index.html",
+  "backend": {
+    "entry": "server.ts"
+  },
+  "actions": [
+    {
+      "name": "load_model",
+      "description": "Load the bundled Qwen model offline and report ready state.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "modelId": {
+            "type": "string",
+            "enum": [
+              "qwen-offline"
+            ]
+          }
+        },
+        "required": [
+          "modelId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "modelId": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "modelId",
+          "state"
+        ],
+        "additionalProperties": false
+      },
+      "longRunning": true,
+      "annotations": {
+        "readOnly": false,
+        "destructive": false,
+        "toolRisk": "risky"
+      }
+    },
+    {
+      "name": "create_conversation",
+      "description": "Create a Jan conversation with a title and return its ID.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "threadId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "threadId",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "longRunning": false,
+      "annotations": {
+        "readOnly": false,
+        "destructive": false,
+        "toolRisk": "risky"
+      }
+    },
+    {
+      "name": "rename_conversation",
+      "description": "Rename a saved Jan conversation.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "threadId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "threadId",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "threadId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "threadId",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "longRunning": false,
+      "annotations": {
+        "readOnly": false,
+        "destructive": false,
+        "toolRisk": "risky"
+      }
+    },
+    {
+      "name": "set_sampling",
+      "description": "Save the temperature and maximum output tokens for the next Jan response.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "temperature": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "max_tokens": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2048
+          }
+        },
+        "required": [
+          "temperature",
+          "max_tokens"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "temperature": {
+            "type": "number"
+          },
+          "max_tokens": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "temperature",
+          "max_tokens"
+        ],
+        "additionalProperties": false
+      },
+      "longRunning": false,
+      "annotations": {
+        "readOnly": false,
+        "destructive": false,
+        "toolRisk": "risky"
+      }
+    },
+    {
+      "name": "send_message",
+      "description": "Generate an offline reply in an existing Jan conversation and return the saved response and progress count.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "threadId": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000
+          }
+        },
+        "required": [
+          "threadId",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "threadId": {
+            "type": "string"
+          },
+          "response": {
+            "type": "string"
+          },
+          "updates": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "threadId",
+          "response",
+          "updates"
+        ],
+        "additionalProperties": false
+      },
+      "longRunning": true,
+      "annotations": {
+        "readOnly": false,
+        "destructive": false,
+        "toolRisk": "risky"
+      }
+    }
+  ]
+}

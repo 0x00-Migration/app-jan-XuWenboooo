@@ -1,0 +1,12 @@
+/.vm/
+/dist/
+/evidence/
+/frontend/dist/
+/frontend/node_modules/
+/frontend/.jan-upstream/
+__pycache__/
+*.pyc
+/upstream/jan-*/
+/upstream/jan-*.zip
+!/upstream/port-source/
+/payload/models/*.gguf

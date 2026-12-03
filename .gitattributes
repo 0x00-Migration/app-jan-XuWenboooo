@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.png -text
+*.gguf -text
+*.tar.gz -text
+*.zip -text
+/upstream/port-source/** -text
+/payload/bin/llama-server -text

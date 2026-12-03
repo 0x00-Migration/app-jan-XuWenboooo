@@ -1,0 +1,31 @@
+{
+  "archive": "jan-offline-0.8.8-dopame.1-linux-x86_64.tar.gz",
+  "archive_sha256": "d0a2ee59b9d6902ac36e2917789095d7b4da914ee0f327fd31d6c7917e23e6e3",
+  "archive_bytes": 537061964,
+  "content_checks": 400,
+  "retained_notices": [
+    "LICENSE",
+    "licenses/ENGINE-NOTICES.md",
+    "licenses/FRONTEND-NOTICES.txt",
+    "licenses/Qwen2.5-Apache-2.0.txt",
+    "licenses/llama.cpp-MIT.txt"
+  ],
+  "assets": {
+    "backend/payload/bin/llama-server": {
+      "bytes": 8966936,
+      "mode": "0o755",
+      "sha256": "b35868ee68a6713b84ff12680f890ad0d96ec5369ca1f34acda5443f68873563"
+    },
+    "backend/payload/models/qwen2.5-0.5b-instruct-q4_k_m.gguf": {
+      "bytes": 491400032,
+      "mode": "0o644",
+      "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db"
+    },
+    "engine/sources/llama-python-0.3.16.tar.gz": {
+      "bytes": 50688636,
+      "mode": "0o644",
+      "sha256": "34ed0f9bd9431af045bb63d9324ae620ad0536653740e9bb163a2e1fcb973be6"
+    }
+  },
+  "passed": true
+}

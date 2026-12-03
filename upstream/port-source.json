@@ -1,0 +1,23 @@
+{
+  "web-app/src/components/MarkdownTable.tsx": "fc85a1e75f2baa91fe8c48da974c9950c0226153",
+  "web-app/src/components/MermaidError.tsx": "c96247a44d35bb128947599002e3e47b57490f53",
+  "web-app/src/components/ui/button.tsx": "0a4a309865bc158836b943b7d6eedb294925f9c2",
+  "web-app/src/components/ui/dialog.tsx": "a476cc672d632a1c9ce81e0993eed9cb3eb1d9d4",
+  "web-app/src/components/ui/dropdown-menu.tsx": "f9f987fbf89e7c3087da44e7706b1211f473509b",
+  "web-app/src/components/ui/input.tsx": "146f6ea4a18fb2565c2f89748d1cbdd280eefd2e",
+  "web-app/src/components/ui/overlay-layer.ts": "0bb7053ea82010551d0164dca6609bbafe45f03c",
+  "web-app/src/components/ui/popover.tsx": "04a0c03cf510ad6c1890a6f9843a5b6944736d0a",
+  "web-app/src/components/ui/slider.tsx": "5f9617f22c6415a3875ec53cd437d4d1fb44f47e",
+  "web-app/src/containers/Card.tsx": "83ae89f321b014ee26c2a56b4d81aa8c70ba7942",
+  "web-app/src/containers/RenderMarkdown.tsx": "53059ab58ae32a49d125b8c63f90387d584877cf",
+  "web-app/src/index.css": "071d5acef31d57ebc034f0e2e5442f4622c210fb",
+  "web-app/src/lib/chatClose.ts": "1ab729c42aad0c154cadc613939b34db087a4e23",
+  "web-app/src/lib/externalLink.ts": "46c9c08b487170ca5856b58bab3a900732ebf627",
+  "web-app/src/lib/predefinedParams.ts": "43880037898daf016b5068feed8b9fa58d0b5349",
+  "web-app/src/lib/utils.ts": "ac12a0b40324a0f70eddc8a37b548d3102bcd312",
+  "web-app/src/stores/chat-session-store.ts": "dcbce21059b09438c7b7aa930a3a2408e58a71e3",
+  "web-app/src/stores/message-queue-store.ts": "f6975fdb90bf40c70041975efc8891f07219f77d",
+  "web-app/src/styles/markdown.css": "97c5c0c63eda0b9587f15559757abf7e8d769d4e",
+  "LICENSE": "d614b967f4b5b3634dee1e659d9d2f076f458ae8",
+  "web-app/public/images/jan-logo.png": "c16023e946407fa823feefa362903dad081c5461"
+}
