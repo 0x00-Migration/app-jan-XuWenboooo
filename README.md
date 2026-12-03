@@ -11,6 +11,8 @@ tar -xzf jan-offline-0.8.8-dopame.4-linux-x86_64.tar.gz
 sh jan-offline/install.sh
 ```
 
+若 Dopame OS 26.11 当前桌面的「应用」搜索没有找到 Jan，从左上角选择 **Dopame → 注销…**，确认 **注销**，重新登录同一账号，再从「应用」搜索 **Jan**。这一版桌面可能保留安装前的应用列表。重新登录会刷新列表，已安装的包无需再安装。
+
 ## 构建
 
 在 Linux x86_64 使用官方 acdev **1.2.3**、Bun 1.4.5、Python 3.11 及更高版本。若 acdev 安装在非默认目录，用 `JAN_ACDEV_BIN_DIR` 指定包含命令的目录。
