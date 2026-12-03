@@ -1,13 +1,13 @@
 # Jan for Dopame OS
 
-离线桌面移植版 `0.8.8-dopame.2`。固定上游是 Menlo Research 的 Jan 0.8.8，提交 `49a84bdeaebdfc0f36c00f252eb638f516a48432`。应用包内是 Qwen2.5‑0.5B‑Instruct Q4_K_M 和 Linux x86_64 CPU 版 llama.cpp。GGUF 内含分词器和聊天模板，模型推理使用 Bun 启动的同包服务。应用运行没有额外现场服务。
+离线桌面移植版 `0.8.8-dopame.3`。固定上游是 Menlo Research 的 Jan 0.8.8，提交 `49a84bdeaebdfc0f36c00f252eb638f516a48432`。应用包内是 Qwen2.5‑0.5B‑Instruct Q4_K_M 和 Linux x86_64 CPU 版 llama.cpp。GGUF 内含分词器和聊天模板，模型推理使用 Bun 启动的同包服务。应用运行没有额外现场服务。
 
 ## 安装
 
 在 Dopame OS x86_64 的普通桌面用户会话下执行，然后从桌面「应用」搜索 **Jan**。CPU 需要 AVX2、FMA、F16C。安装器验证所有文件并保存稳定的版本目录。界面升级或重启沿用原应用数据目录。
 
 ```sh
-tar -xzf jan-offline-0.8.8-dopame.2-linux-x86_64.tar.gz
+tar -xzf jan-offline-0.8.8-dopame.3-linux-x86_64.tar.gz
 sh jan-offline/install.sh
 ```
 
@@ -18,7 +18,7 @@ sh jan-offline/install.sh
 ```sh
 bash scripts/build.sh
 bun test backend/unit.test.ts
-(cd dist && sha256sum -c jan-offline-0.8.8-dopame.2-linux-x86_64.tar.gz.sha256)
+(cd dist && sha256sum -c jan-offline-0.8.8-dopame.3-linux-x86_64.tar.gz.sha256)
 ```
 
 构建核对 Git 树中直接复用的 21 个上游文件，使用 Bun 锁文件构建前端，由 acdev 产出桌面清单和后端，再加入安装材料。模型在完整源码交付中已包含。只从 Git 获取的工作树在构建时获取固定模型版本并校验 SHA‑256。已有缓存可通过 `JAN_PAYLOAD_CACHE` 提供与 payload 相同结构的目录。引擎对应源码、固定版本和重编方式见 engine/。Jan 和 Qwen 模型使用 Apache‑2.0，llama.cpp 使用 MIT，并随包分发各自署名与第三方许可。
@@ -26,9 +26,9 @@ bun test backend/unit.test.ts
 ## 核心四项和总管语义操作
 
 1. 用应用列表的 **Jan** 打开应用，点击 **Model Hub**。找到 **Qwen2.5-0.5B-Instruct Q4_K_M**，点击 **Load**，等状态显示 **loaded**。
-2. 点击 **New Chat**，在 **Message Jan** 输入足够长的请求，通过 **Send message** 发送。在 **Response complete** 前阅读至少两次正文增长。
-3. 新建两个会话。打开 **Actions for …**，用 **Rename** 提交一个新标题，用 **Delete** 和确认对话框删除另一个。退出并从应用列表打开，核对保留者的名称、消息以及另一条不在列表中。
-4. 在 **Sampling parameters** 面板设置 **Temperature** 和 **Max output tokens**，点 **Save**。用相同提示和温度分别测试 96 和 4 的上限。引擎返回的槽参数和实际 token 用量保存在应用数据目录的 `jan/backend.jsonl`。在两遍验收之间保留来宾、账号、应用安装和数据，第二遍先读回第一遍保留的聊天及参数并继续对话。
+2. 点击 **New Chat**，在 **Ask Jan anything** 输入足够长的请求，通过 **Send message** 发送。在 **Response complete** 前阅读至少两次正文增长。另发送一次长请求，在文字出现后点击 **Stop generation**。页面显示 **Generation stopped** 后发送新消息，核对仍能回复。
+3. 新建两个会话并输入不同的标记。打开会话的 **…** 菜单，用 **Rename** 提交一个新标题，用 **Delete** 和确认对话框删除另一个。保存一项采样设置，关闭最后一个 Jan 窗口，再从应用列表打开，核对名称、消息和设置，以及被删除的会话已消失。
+4. 打开 **Parameters**，设置 **Temperature** 和 **Max Output Tokens**，点 **Save**。用相同提示和温度分别测试 7 和 17 的上限。引擎返回的槽参数和实际 token 用量保存在应用数据目录的 `jan/backend.jsonl`。两遍使用同一安装和账号，第二遍先在保留的会话继续生成，并核对第一遍保存的参数。
 
 界面的加载、生成、停止、保存和错误均有可访问状态。以上路径面向 Dopame 总管语义操作。可复现的桌面验收驱动是 `validation/formal.py`，官方动作与总管实测分别留下原始记录。
 
@@ -57,6 +57,8 @@ bun test backend/unit.test.ts
 ## 迁移改动与 AI 使用
 
 React 组件、AI SDK 聊天状态、Markdown 和 Jan 顶层流程继续使用固定上游。原 Tauri 模型管理、推理和会话宿主改为私有 Bun 后端、Unix socket 上的 llama.cpp 和 SQLite。适配文件逐项对应见 frontend/README.md 和 backend/MODULE_MAPPING.md。
+
+当 12 月 3 日官方镜像的应用运行环境缺少默认 ELF 加载器时，Jan 使用镜像已挂载的系统加载器启动同包引擎。镜像单独挂载持久存储时，Jan 将数据写入其 `~/.local/share/acde/storage/app-jan-offline/jan` 子目录。
 
 使用 OpenAI Codex 辅助阅读上游、编写迁移与新增功能、编排构建和测试、整理证据。旧稳定线曾使用 Astra 和 Sol，正式候选使用 Sol。随包 Qwen 负责离线生成，所有验收生成来自实际模型进程。验收使用合成提示和合成会话。
 

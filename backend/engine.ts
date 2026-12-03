@@ -116,6 +116,11 @@ export class Engine {
     }
     const binary = resolve(this.directory, 'bin', 'llama-server');
     const lib = join(this.directory, 'lib');
+    const hasBundledLib = existsSync(lib);
+    const nixLib = '/run/current-system/sw/share/nix-ld/lib';
+    const nixLoader = join(nixLib, 'ld.so');
+    // The stock Nix guest exposes its loader under /run/current-system inside the app.
+    const useNixLoader = !existsSync('/lib64/ld-linux-x86-64.so.2') && existsSync(nixLoader);
     const file = join(this.directory, 'models', model.filename);
     const started = performance.now();
     const key = crypto.randomUUID() + crypto.randomUUID();
@@ -133,17 +138,20 @@ export class Engine {
       await writeFile(keyFile, key + '\n', { mode: 0o600, flag: 'wx' });
       const nativeLog = openSync(join(this.data, 'llama-server.log'), 'a', 0o600);
       try {
-        child = openProcess(binary, processArgs(file, model.id, socket, keyFile), {
+        const args = processArgs(file, model.id, socket, keyFile);
+        const prefix = useNixLoader ? ['--library-path', hasBundledLib ? `${lib}:${nixLib}` : nixLib, binary] : [];
+        child = openProcess(useNixLoader ? nixLoader : binary, [...prefix, ...args], {
           logFd: nativeLog,
           cwd: this.directory,
           env: {
             LANG: 'C.UTF-8', PATH: process.env.PATH ?? '/usr/bin:/bin',
-            ...(existsSync(lib) ? { LD_LIBRARY_PATH: lib } : {}),
+            ...(!useNixLoader && hasBundledLib ? { LD_LIBRARY_PATH: lib } : {}),
           },
         });
       } finally { closeSync(nativeLog); }
       const connection = { socket, key };
-      this.log('model_starting', { modelId: model.id, pid: child.pid, transport: 'unix', modelBytes: model.size, context: 4096 });
+      this.log('model_starting', { modelId: model.id, pid: child.pid, transport: 'unix', modelBytes: model.size,
+        context: 4096, loader: useNixLoader ? nixLoader : 'system ELF interpreter' });
       while (performance.now() - started < 120_000 && !child.status() && !this.#closed) {
         const health = await this.#request(connection, '/health', { signal: AbortSignal.timeout(1000) }).catch(() => null);
         if (health?.ok && (await health.json().catch(() => null))?.status === 'ok') {
