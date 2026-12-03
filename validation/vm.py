@@ -81,8 +81,13 @@ def start():
     (runtime / "disk.qcow2").symlink_to(disk)
     ac("vm", "start", "--image", IMAGE, "--resolution", "1280x800", "--3d", "off", "--audio", "none",
        "--headless", "--wait", "180", timeout=235)
-    ac("vm", "status")
-    (evidence / "command.txt").write_text((runtime / "logs/qemu.cmd").read_text())
+    status=ac("vm", "status")
+    command=runtime/"logs/qemu.cmd"
+    if command.is_file():
+        (evidence/"command.txt").write_text(command.read_text())
+    elif pid := re.search(r"\bpid (\d+)",status):
+        args=Path(f"/proc/{pid[1]}/cmdline").read_bytes().decode().rstrip("\0").split("\0")
+        (evidence/"command.txt").write_text(shlex.join(args)+"\n")
     (evidence / "chain.json").write_text(call("qemu-img", "info", "--force-share", "--backing-chain", "--output=json", disk))
     guest("bash", "-ec", "id tester; cat /etc/os-release /proc/sys/kernel/random/boot_id; nproc; grep MemTotal /proc/meminfo; uname -m; df -h /home; command -v bun acdev acdert python3 || true")
 
@@ -151,11 +156,18 @@ def finish_login():
     enter_desktop()
 
 def enter_desktop():
-    for _ in range(50):
+    deadline=time.monotonic()+75
+    wake_clicked=False
+    while time.monotonic()<deadline:
         try:
-            if 'button "应用"' in screen("inspect","--window","w0",check=False,timeout=12):
+            desktop=screen("inspect","--window","w0",check=False,timeout=12)
+            if 'button "应用"' in desktop:
                 guest("loginctl","list-sessions")
                 return
+            wake=re.search(r'(?:button|clickable) "开机".*\[(w0\.\d+)\]',desktop)
+            if wake and not wake_clicked:
+                screen("act",wake[1],"click",timeout=12)
+                wake_clicked=True
         except subprocess.TimeoutExpired:
             pass
         time.sleep(1)

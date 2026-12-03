@@ -8,7 +8,9 @@ cd "$root"
 sha=$(git -c "safe.directory=$root" rev-parse HEAD)
 archive=jan-offline-0.8.8-dopame.2-linux-x86_64.tar.gz
 mkdir -p dist
-cp "$build/dist/$archive" "$build/dist/$archive.sha256" dist/
+if [[ ! -s dist/$archive ]] || ! cmp -s "$build/dist/$archive.sha256" "dist/$archive.sha256"; then
+  cp "$build/dist/$archive" "$build/dist/$archive.sha256" dist/
+fi
 export JAN_INSTALL_ARCHIVE="$build/dist/$archive"
 export JAN_GUEST_BUILD_INPUTS="$build/guest-source"
 mkdir -p "$JAN_GUEST_BUILD_INPUTS"
