@@ -59,7 +59,9 @@ def main():
         if assets := os.environ.get("JAN_GUEST_BUILD_INPUTS"):
             try:
                 asset_dir=Path(assets)
-                source={n:asset_dir/n for n in ("source.tar","acdev-sdk.tar","build-tools.tar","frontend-depot.tar.gz")}
+                source={n:asset_dir/n for n in ("source.tar","acdev-sdk.tar","build-tools.tar")}
+                if frontend := os.environ.get("JAN_GUEST_FRONTEND_DEPOT_ARCHIVE"):
+                    source["frontend-depot.tar.gz"]=Path(frontend)
                 archive,=(vm.ROOT/"dist").glob("*linux-x86_64.tar.gz")
                 preferred,actual=rebuild(source,archive.with_name(archive.name+".sha256").read_text().split()[0])
                 if actual==archive.with_name(archive.name+".sha256").read_text().split()[0]:
