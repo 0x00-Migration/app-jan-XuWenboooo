@@ -76,7 +76,8 @@ def start():
     call("qemu-img", "create", "-f", "qcow2", "-F", "qcow2", "-b", IMAGE, disk)
     (runtime / "disk.base").write_text(str(IMAGE) + "\n")
     (runtime / "disk.qcow2").symlink_to(disk)
-    ac("vm", "start", "--image", IMAGE, "--resolution", "1280x800", "--no-gl", "--headless", "--wait", "180", timeout=235)
+    ac("vm", "start", "--image", IMAGE, "--resolution", "1280x800", "--3d", "off", "--audio", "none",
+       "--headless", "--wait", "180", timeout=235)
     ac("vm", "status")
     (evidence / "command.txt").write_text((runtime / "logs/qemu.cmd").read_text())
     (evidence / "chain.json").write_text(call("qemu-img", "info", "--force-share", "--backing-chain", "--output=json", disk))
@@ -160,7 +161,8 @@ def enter_desktop():
 def reboot():
     previous = guest("cat","/proc/sys/kernel/random/boot_id").strip()
     ac("vm","stop")
-    ac("vm","start","--image",IMAGE,"--resolution","1280x800","--no-gl","--headless","--wait","180",timeout=235)
+    ac("vm","start","--image",IMAGE,"--resolution","1280x800","--3d","off","--audio","none",
+       "--headless","--wait","180",timeout=235)
     current = guest("cat","/proc/sys/kernel/random/boot_id").strip()
     assert previous != current
     finish_login()
