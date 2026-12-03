@@ -16,6 +16,12 @@ bundle="$JAN_GUEST_BUILD_INPUTS/source.tar"
 git -c "safe.directory=$root" archive --prefix=source/ --format=tar "$sha" > "$bundle"
 tar -rf "$bundle" --transform 's,^payload/,source/payload/,' -C "$build" payload/models/qwen2.5-0.5b-instruct-q4_k_m.gguf
 sdk_root=$(realpath "$sdk/..")
-tar -cf "$JAN_GUEST_BUILD_INPUTS/acdev-sdk.tar" --transform 's,^\./,sdk/,' -C "$sdk_root" ./bin ./lib
+tar -cf "$JAN_GUEST_BUILD_INPUTS/acdev-sdk.tar" --transform 's,^\./,sdk/,' -C "$sdk_root" ./bin ./lib ./libexec LICENSE
+bash validation/stage_rebuild_tools.sh "$JAN_GUEST_BUILD_INPUTS/build-tools.tar"
+depot=${JAN_FORMAL_FRONTEND_DEPOT:-/frontend}
+cmp frontend/bun.lock "$depot/bun.lock"
+cmp frontend/package.json "$depot/package.json"
+tar -czf "$JAN_GUEST_BUILD_INPUTS/frontend-depot.tar.gz" --transform 's,^\./,frontend-depot/,' \
+  -C "$depot" ./bun.lock ./package.json ./node_modules
 python3 validation/formal.py "$id" --commit "$sha"
 python3 review/formal_readback.py "evidence/$id" > "evidence/$id/independent-readback.json"

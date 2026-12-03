@@ -19,6 +19,16 @@ def rebuild(source_bundle, expected):
         cd "$1"
         tar -xf source.tar
         tar -xf acdev-sdk.tar
+        if test -f build-tools.tar; then
+            tar -xf build-tools.tar
+            export PATH="$1/build-tools/bin:$PATH"
+            export NIX_LD="$1/build-tools/lib/ld-linux-x86-64.so.2"
+            export NIX_LD_LIBRARY_PATH="$1/build-tools/lib"
+        fi
+        if test -f frontend-depot.tar.gz; then
+            tar -xzf frontend-depot.tar.gz
+            export JAN_FRONTEND_DEPOT="$1/frontend-depot"
+        fi
         cd source
         export JAN_ACDEV_BIN_DIR="$1/sdk/bin"
         export PATH="$JAN_ACDEV_BIN_DIR:$PATH"
@@ -40,6 +50,13 @@ if __name__=="__main__":
     p.add_argument("source_bundle",type=Path)
     p.add_argument("sdk_bundle",type=Path)
     p.add_argument("expected")
+    p.add_argument("--build-tools",type=Path)
+    p.add_argument("--frontend-depot",type=Path)
     a=p.parse_args()
     vm.configure(a.run)
-    rebuild({"source.tar":a.source_bundle,"acdev-sdk.tar":a.sdk_bundle},a.expected)
+    bundles={"source.tar":a.source_bundle,"acdev-sdk.tar":a.sdk_bundle}
+    if a.build_tools:
+        bundles["build-tools.tar"]=a.build_tools
+    if a.frontend_depot:
+        bundles["frontend-depot.tar.gz"]=a.frontend_depot
+    rebuild(bundles,a.expected)
