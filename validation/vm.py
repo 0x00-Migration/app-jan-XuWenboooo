@@ -49,7 +49,8 @@ def call(*argv, source=None, timeout=180, check=True, log="operations.log", acce
     return result.stdout
 
 def ac(*args, **kwargs):
-    return call("acdev", *args, **kwargs)
+    transport = os.environ.get("JAN_VM_ACDEV") if args and args[0] == "vm" else None
+    return call(transport or "acdev", *args, **kwargs)
 
 def guest(*argv, **kwargs):
     return ac("vm", "run", "--", shlex.join(map(str, argv)), **kwargs)
@@ -65,6 +66,8 @@ def start():
         raise RuntimeError("A fresh run ID is required")
     before = call("ps", "-C", "qemu-system-x86_64", "-o", "pid,etimes,time,rss,cmd", check=False)
     assert re.search(r"\b1\.2\.3\b",ac("--version"))
+    if transport := os.environ.get("JAN_VM_ACDEV"):
+        call(transport,"--version")
     (evidence / "other-vms-at-start.txt").write_text(before)
     sha = call("sha256sum", IMAGE).split()[0]
     assert sha == IMAGE_SHA, sha
