@@ -1,4 +1,4 @@
-import { host, request, threadPath, type ThreadDetail } from './host'
+import { host, request, threadPath, type ModelState, type Parameters, type ThreadDetail } from './host'
 import { checkPollCursor, type PollBatch } from './custom-chat-transport'
 
 async function loadModel(args: { modelId: string }, signal: AbortSignal) {
@@ -44,11 +44,32 @@ export async function registerOfficialActions() {
   const { actions } = await import(/* @vite-ignore */ moduleId)
   if (typeof actions?.handle !== 'function') throw new Error('The desktop does not expose actions.handle.')
   const handlers = {
+    list_models: async (_args: object, call: { signal: AbortSignal }) => {
+      const { models } = await request<ModelState>('/models', 'GET', undefined, call.signal)
+      return { models: models.map(({ id, name, loaded }) => ({ modelId: id, name, loaded })) }
+    },
     load_model: (args: { modelId: string }, call: { signal: AbortSignal }) => loadModel(args, call.signal),
     create_conversation: (args: { title: string }, call: { signal: AbortSignal }) =>
       request<ThreadDetail>('/threads', 'POST', args, call.signal).then(t => ({ threadId: t.id, title: t.title })),
     rename_conversation: (args: { threadId: string; title: string }, call: { signal: AbortSignal }) =>
       request<ThreadDetail>(threadPath(args.threadId), 'PATCH', { title: args.title }, call.signal).then(t => ({ threadId: t.id, title: t.title })),
+    delete_conversation: async (args: { threadId: string }, call: { signal: AbortSignal }) => {
+      await request<void>(threadPath(args.threadId), 'DELETE', undefined, call.signal)
+      return { threadId: args.threadId, deleted: true }
+    },
+    read_conversation: async (args: { threadId: string }, call: { signal: AbortSignal }) => {
+      const [thread, parameters] = await Promise.all([
+        request<ThreadDetail>(threadPath(args.threadId), 'GET', undefined, call.signal),
+        request<Parameters>('/settings', 'GET', undefined, call.signal),
+      ])
+      return {
+        threadId: thread.id,
+        title: thread.title,
+        messages: thread.messages.map(({ role, content }) => ({ role, content })),
+        temperature: parameters.temperature,
+        max_tokens: parameters.max_tokens,
+      }
+    },
     set_sampling: (args: { temperature: number; max_tokens: number }, call: { signal: AbortSignal }) =>
       request<typeof args>('/settings', 'PATCH', args, call.signal).then(({ temperature, max_tokens }) => ({ temperature, max_tokens })),
     send_message: (args: { threadId: string; message: string }, call: { signal: AbortSignal; progress?: (done: number, text?: string) => void }) =>

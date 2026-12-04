@@ -8,6 +8,160 @@
   },
   "actions": [
     {
+      "name": "list_models",
+      "description": "List the local models bundled with Jan and show whether each is loaded.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "models": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "modelId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "loaded": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "modelId",
+                "name",
+                "loaded"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "models"
+        ],
+        "additionalProperties": false
+      },
+      "longRunning": false,
+      "annotations": {
+        "readOnly": true,
+        "destructive": false,
+        "toolRisk": "risky"
+      }
+    },
+    {
+      "name": "read_conversation",
+      "description": "Read a saved Jan conversation by its exact ID with its messages and current sampling settings. An unknown or deleted ID returns an error.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "threadId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "threadId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "threadId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "user",
+                    "assistant"
+                  ]
+                },
+                "content": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "role",
+                "content"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "temperature": {
+            "type": "number"
+          },
+          "max_tokens": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "threadId",
+          "title",
+          "messages",
+          "temperature",
+          "max_tokens"
+        ],
+        "additionalProperties": false
+      },
+      "longRunning": false,
+      "annotations": {
+        "readOnly": true,
+        "destructive": false,
+        "toolRisk": "risky"
+      }
+    },
+    {
+      "name": "delete_conversation",
+      "description": "Permanently delete the Jan conversation with the exact supplied ID. Use only an ID the user has asked to delete.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "threadId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "threadId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "threadId": {
+            "type": "string"
+          },
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "threadId",
+          "deleted"
+        ],
+        "additionalProperties": false
+      },
+      "longRunning": false,
+      "annotations": {
+        "readOnly": false,
+        "destructive": true,
+        "toolRisk": "risky"
+      }
+    },
+    {
       "name": "load_model",
       "description": "Load the bundled Qwen model offline and report ready state.",
       "inputSchema": {

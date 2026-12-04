@@ -12,7 +12,7 @@ import tempfile
 
 root = Path(__file__).resolve().parents[1]
 package, out = map(Path, sys.argv[1:])
-archive_name = "jan-offline-0.8.8-dopame.4-linux-x86_64.tar.gz"
+archive_name = "jan-offline-0.8.8-dopame.5-linux-x86_64.tar.gz"
 
 def digest(path):
     with path.open("rb") as stream:
@@ -21,7 +21,8 @@ def digest(path):
 manifest = json.loads((package / "package.json").read_text())
 app, = manifest["acde"]["apps"]
 assert app["id"] == "jan-offline" and app["backend"]["entry"] == "/app/jan-offline/backend/server.js"
-assert len(app["actions"]) == 5
+declared_actions = json.loads((root / "app/acde.config.jsonc").read_text())["actions"]
+assert app["actions"] == declared_actions, "Packaged actions must match their declarations"
 server = package / "backend/server.js"
 text = re.sub(r"(?m)^// .*?/acde-backend-[^/]+/acde-server\.mjs$", "// acde-backend/acde-server.mjs", server.read_text())
 text = re.sub(r"(?m)^// .*?/app/([\w./-]+)$", r"// backend/\1", text)
