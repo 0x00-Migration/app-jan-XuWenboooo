@@ -1,0 +1,13 @@
+@import '../.jan-upstream/index.css';
+@source './';
+@source '../.jan-upstream';
+@source '../node_modules/streamdown/dist/**/*.js';
+
+@theme inline {
+  --font-sans: system-ui, sans-serif;
+  --font-studio: system-ui, sans-serif;
+}
+
+.jan-shell {
+  --font-size-base: 16px;
+}

@@ -1,0 +1,12 @@
+{
+  "commit": "49a84bdeaebdfc0f36c00f252eb638f516a48432",
+  "archive": "jan-49a84bdeaebdfc0f36c00f252eb638f516a48432-mirror.zip",
+  "bytes": 244634563,
+  "archiveSha256": "2cd671d17d22a11097068b24e671ecf8b37013ceabffc71f05fb34657fdd8a29",
+  "githubTree": "https://api.github.com/repos/janhq/jan/git/trees/49a84bdeaebdfc0f36c00f252eb638f516a48432?recursive=1",
+  "gitTreeSha": "49a84bdeaebdfc0f36c00f252eb638f516a48432",
+  "verifiedBlobs": 3136,
+  "verifiedTrees": 416,
+  "verifiedZipModes": 22,
+  "symlinksInGitTree": []
+}

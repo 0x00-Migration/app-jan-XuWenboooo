@@ -1,0 +1,55 @@
+{
+  "J1": {
+    "passed": true,
+    "model": "qwen-offline",
+    "pid": 3721,
+    "load_ms": 630.295306,
+    "screenshots": [
+      "01-model-discovery.png",
+      "02-model-loaded.png"
+    ]
+  },
+  "J2": {
+    "passed": true,
+    "frontend_nonempty_updates": 17,
+    "frontend_updates_before_native_finish": 15,
+    "first_visible_update_ms": 1796210736346,
+    "engine_finish_ms": 1796210748132.0,
+    "native_content_chunks": 96,
+    "first_native_delta_ms": 201.09094900003402,
+    "native_tokens_per_second": 8.810930105644886,
+    "screenshot": "03-chat-response.png"
+  },
+  "J3": {
+    "passed": true,
+    "retained": "a4ad0f21-68b4-4c58-8afa-377c9440ba7a",
+    "deleted": "9d7818e2-11c9-4ae3-9946-9418b84ce1f0",
+    "title": "Offline notes desktop-a",
+    "distinct_launches": 2,
+    "guest_boot_ids": {
+      "before": "4bc31239-5d4e-48d7-abac-97f6d22efe50",
+      "after": "30615e0e-6cd4-4b07-9ede-aaaad9fb9204"
+    },
+    "screenshot": "05-after-relaunch.png"
+  },
+  "J4": {
+    "passed": true,
+    "generations": [
+      {
+        "thread": "a4ad0f21-68b4-4c58-8afa-377c9440ba7a",
+        "temperature": 0.35,
+        "tokens": 96,
+        "requested_cap": 96,
+        "finish_reason": "length"
+      },
+      {
+        "thread": "9d7818e2-11c9-4ae3-9946-9418b84ce1f0",
+        "temperature": 0.35,
+        "tokens": 4,
+        "requested_cap": 4,
+        "finish_reason": "length"
+      }
+    ],
+    "screenshot": "04-token-limit.png"
+  }
+}
