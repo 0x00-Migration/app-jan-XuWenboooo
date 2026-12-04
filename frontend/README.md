@@ -6,7 +6,7 @@
 
 从源码包还原时，如 `../upstream/` 中只有已验证归档，先在 Jan 项目根目录运行 `python scripts/upstream.py`，按官方 Git 树核对并展开固定源码。
 
-在 `frontend/` 使用 Bun 1.4.4 执行以下命令。`bun.lock` 固定了构建和运行依赖。
+在 `frontend/` 使用 Bun 1.4.5 执行以下命令。`bun.lock` 固定了构建和运行依赖。
 
 ```powershell
 bun install --frozen-lockfile --ignore-scripts

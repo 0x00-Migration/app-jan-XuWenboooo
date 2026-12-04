@@ -20,7 +20,8 @@ def inputs():
         elif p.is_file(): yield p
     for p in paths:
         yield from walk(p)
-target = out/"jan-offline-0.8.8-dopame.5-source.tar.gz"
+version = json.loads((root / "app/package.json").read_text())["version"]
+target = out / f"jan-offline-{version}-source.tar.gz"
 with tempfile.NamedTemporaryFile(dir=out,delete=False) as f: temp = Path(f.name)
 try:
     with tarfile.open(temp, "w:gz", compresslevel=2, format=tarfile.PAX_FORMAT) as tar:

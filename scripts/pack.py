@@ -12,13 +12,16 @@ import tempfile
 
 root = Path(__file__).resolve().parents[1]
 package, out = map(Path, sys.argv[1:])
-archive_name = "jan-offline-0.8.8-dopame.5-linux-x86_64.tar.gz"
 
 def digest(path):
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 manifest = json.loads((package / "package.json").read_text())
+source_package = json.loads((root / "app/package.json").read_text())
+version = source_package["version"]
+assert manifest["version"] == version, "Packaged application version must match app/package.json"
+archive_name = f"jan-offline-{version}-linux-x86_64.tar.gz"
 app, = manifest["acde"]["apps"]
 assert app["id"] == "jan-offline" and app["backend"]["entry"] == "/app/jan-offline/backend/server.js"
 declared_actions = json.loads((root / "app/acde.config.jsonc").read_text())["actions"]

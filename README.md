@@ -1,13 +1,13 @@
 # Jan for Dopame OS
 
-离线桌面移植版 `0.8.8-dopame.5`。固定上游是 Menlo Research 的 Jan 0.8.8，提交 `49a84bdeaebdfc0f36c00f252eb638f516a48432`。应用包内是 Qwen2.5‑0.5B‑Instruct Q4_K_M 和 Linux x86_64 CPU 版 llama.cpp。GGUF 内含分词器和聊天模板，模型推理使用 Bun 启动的同包服务。应用运行没有额外现场服务。
+离线桌面移植版 `0.8.8-dopame.6`。固定上游是 Menlo Research 的 Jan 0.8.8，提交 `49a84bdeaebdfc0f36c00f252eb638f516a48432`。应用包内是 Qwen2.5‑0.5B‑Instruct Q4_K_M 和 Linux x86_64 CPU 版 llama.cpp。GGUF 内含分词器和聊天模板，模型推理使用 Bun 启动的同包服务。应用运行没有额外现场服务。
 
 ## 安装
 
-在 Dopame OS x86_64 的普通桌面用户会话下执行，然后从桌面「应用」搜索 **Jan**。CPU 需要 AVX2、FMA、F16C。安装器验证所有文件并保存稳定的版本目录。界面升级或重启沿用原应用数据目录。
+在 Dopame OS x86_64 的普通桌面用户会话下，把安装包放入空目录并在该目录执行下面两条命令。安装完成后，从桌面「应用」搜索 **Jan**。CPU 需要 AVX2、FMA、F16C。安装器验证所有文件并保存稳定的版本目录。界面升级或重启沿用原应用数据目录。
 
 ```sh
-tar -xzf jan-offline-0.8.8-dopame.5-linux-x86_64.tar.gz
+tar -xzf jan-offline-0.8.8-dopame.6-linux-x86_64.tar.gz
 sh jan-offline/install.sh
 ```
 
@@ -20,17 +20,17 @@ sh jan-offline/install.sh
 ```sh
 bash scripts/build.sh
 bun test backend/unit.test.ts
-(cd dist && sha256sum -c jan-offline-0.8.8-dopame.5-linux-x86_64.tar.gz.sha256)
+(cd dist && sha256sum -c jan-offline-0.8.8-dopame.6-linux-x86_64.tar.gz.sha256)
 ```
 
-构建核对 Git 树中直接复用的 21 个上游文件，使用 Bun 锁文件构建前端，由 acdev 产出桌面清单和后端，再加入安装材料。安装包随附 GGUF。用 Git 工作树或 Git bundle 构建时，构建脚本获取固定模型版本并校验 SHA‑256。已有模型可通过 `JAN_PAYLOAD_CACHE` 复用，缓存目录沿用 payload 的结构。引擎对应源码、固定版本和重编方式见 engine/。Jan 和 Qwen 模型使用 Apache‑2.0，llama.cpp 使用 MIT，并随包分发各自署名与第三方许可。
+构建核对 Git 树中直接复用的 21 个上游文件，使用 Bun 锁文件构建前端，由 acdev 产出桌面清单和后端，再加入安装材料。安装包随附 GGUF。用 Git 工作树或 Git bundle 构建时，构建脚本获取固定模型版本并校验 SHA‑256。首次构建需要获取锁定的前端依赖和 GGUF。已有模型可通过 `JAN_PAYLOAD_CACHE` 复用，缓存目录中的 `models/` 沿用 payload 的结构。引擎对应源码、固定版本和重编方式见 engine/。Jan 和 Qwen 模型使用 Apache‑2.0，llama.cpp 使用 MIT，并随包分发各自署名与第三方许可。
 
 ## 核心四项的桌面复验
 
-1. 用应用列表的 **Jan** 打开应用，点击 **Model Hub**。找到 **Qwen2.5-0.5B-Instruct Q4_K_M**，点击 **Load**，等状态显示 **loaded**。
-2. 在 **Model Hub** 加载模型后，按 **New Chat → Parameters** 进入聊天页并打开参数面板。将 **Max Output Tokens** 设为 96，点击 **Save**，确认显示 **Saved**。在 **Ask Jan anything** 输入足够长的请求，通过 **Send message** 发送。在 **Response complete** 前阅读至少两次正文增长。另将上限提高到 512，点击 **Save** 并确认显示 **Saved**，发送长请求，在文字出现后点击 **Stop generation**。页面显示 **Generation stopped** 后发送新消息，核对仍能回复。
+1. 用应用列表的 **Jan** 打开应用，点击 **Model Hub**。找到 **Qwen2.5-0.5B-Instruct Q4_K_M**，点击 **Load**，等按钮显示 **Loaded**，页首模型状态显示 **loaded**。
+2. 在 **Model Hub** 加载模型后，按 **New Chat → Parameters** 进入聊天页并打开参数面板。窄窗口中，**Parameters** 位于输入区左下角，以滑块图标显示，辅助名称为 **Sampling parameters**。将 **Max Output Tokens** 设为 96，点击 **Save**，确认显示 **Saved**。在 **Ask Jan anything** 输入「List the integers from 1 to 100 slowly, separated by commas. Do not add any explanation.」，通过 **Send message** 发送。在 **Response complete** 前阅读至少两次正文增长。另将上限提高到 512，点击 **Save** 并确认显示 **Saved**，发送长请求，在文字出现后点击 **Stop generation**。页面显示 **Generation stopped** 后发送新消息，核对仍能回复。
 3. 新建两个会话并输入不同的标记。打开会话的 **…** 菜单，用 **Rename** 提交一个新标题，用 **Delete** 和确认对话框删除另一个。保存一项采样设置，关闭最后一个 Jan 窗口，再从应用列表打开，核对名称、消息和设置，以及被删除的会话已消失。
-4. 打开 **Parameters**，设置 **Temperature** 和 **Max Output Tokens**，点 **Save**。用相同提示和温度分别测试 7 和 17 的上限。引擎返回的槽参数和实际 token 用量保存在应用数据目录的 `jan/backend.jsonl`。两遍使用同一安装和账号，第二遍先在保留的会话继续生成，并核对第一遍保存的参数。
+4. 打开 **Parameters**，设置 **Temperature** 和 **Max Output Tokens**，点 **Save**。用相同提示和温度分别测试 7 和 17 的上限。引擎返回的槽参数和实际 token 用量保存在应用数据目录的 `jan/backend.jsonl`。日志通常位于 `~/.local/share/acde/storage/app-jan-offline/jan/backend.jsonl`。按同一个 `generationId` 比对 `engine_slot_parameters` 的实收参数和 `generation_finished` 的实际用量。两遍使用同一安装和账号。第一遍退出前保存参数。完全关闭后，第二遍先在 **Model Hub** 重新 **Load** 模型，等状态就绪，再从 **Recent conversations** 打开首轮的保留会话，核对正文与保存的参数后继续生成。
 
 界面显示加载、生成、停止、保存和错误状态。两遍桌面验收使用同一安装和普通用户账号。
 
@@ -47,20 +47,28 @@ bun test backend/unit.test.ts
 
 先把下面这段任务交给总管。重复验收时使用新的标题后缀。后续只传本次创建时返回的真实 ID。
 
+若总管报告找不到工具目录，可在新对话中先让它用 `{"action":"list","path":"apps/jan-offline"}` 发现工具。调用示例为 `{"action":"call","name":"apps/jan-offline/list_models","arguments":{}}`，工具全名在外层，业务参数在 `arguments` 中。
+
 > Jan 已从桌面打开。请用 Jan 的官方工具，找出并加载随包模型。新建「Jan 验收保留 R9K2」和「Jan 验收待删 R9K2」，把两个会话 ID 告诉我。向保留会话发送「What is the capital of France? Answer in one short English sentence.」，记录流式更新次数，并从同一会话读回问句和回答。把保留会话改名为「Jan 验收已改名 R9K2」。根据真实 ID 核实另一个会话标题，删除它，再按原 ID 核实已不存在。将温度设为 0.31、最大输出设为 17 个 token，在保留会话发「List ten fruits in English and give one sentence about each.」，读回保留会话和保存的参数。请汇报各步真实结果。
 
 删除为永久操作，只对本轮创建的待删 ID 执行。若系统显示确认请求，由评测员按该 ID 核对后处理。做持久性验收时，评测员彻底关闭 Jan 的最后一个窗口，再从桌面打开，随后让总管查询同一对 ID，核对保留会话的标题、两轮消息、0.31 与 17，以及待删 ID 继续报不存在。最终应同时保留总管回执和引擎日志。
 
-可在支持动作的会话中用 acdev 1.2.3 自测官方入口。
+可在 acdev 1.2.3 的应用开发会话中自测动作。
 
 ```sh
 acdev action jan-offline list_models '{}'
 acdev action jan-offline load_model '{"modelId":"qwen-offline"}'
 ```
 
+在已安装应用的 Dopame 来宾，通过 acdev 1.2.3 的会话管理器直调。同一条命令使用实际来宾会话，可独立复核总管回执。
+
+```sh
+acdev call manager apps.operate '{"app":"jan-offline","action":"list_models","args":{}}' --session vm
+```
+
 ## 原创功能
 
-从 **Local Model Tools** 进入。用 `upstream/official-tree-49a84bd.json` 固定比对版本，分别复核模型管理、聊天请求、参数控制与会话分享路径。
+从 **Local Model Tools** 进入。用提交源码中的 `upstream/official-tree-49a84bd.json` 固定比对版本，分别复核模型管理、聊天请求、参数控制与会话分享路径。
 
 | 功能 | 使用和验法 |
 | --- | --- |
