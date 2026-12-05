@@ -70,6 +70,7 @@ test('retains a partial assistant message through an interrupted session and sup
     ]);
     store.saveReply(id, '已收到', 'generating');
     store.setSettings(parseSettings({ max_tokens: 57 }));
+    store.setLastModel('qwen-offline');
     store.close();
     store = new Store(directory);
     expect(store.get(thread.id)).toMatchObject({
@@ -82,6 +83,7 @@ test('retains a partial assistant message through an interrupted session and sup
     store.remove(thread.id);
     expect(store.list()).toEqual([]);
     expect(store.settings().max_tokens).toBe(57);
+    expect(store.lastModel()).toBe('qwen-offline');
   } finally {
     store.close();
     await rm(directory, { recursive: true, force: true });

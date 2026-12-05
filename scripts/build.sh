@@ -5,6 +5,8 @@ export PATH="${JAN_ACDEV_BIN_DIR:-$HOME/.acdev/bin}:$PATH:/opt/dopame-lab/bin"
 export TZ=UTC LC_ALL=C.UTF-8
 out=$(realpath -m "${1:-$root/dist}")
 mkdir -p "$out"
+export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$root/rust-core/target}"
+cargo build --locked --release --manifest-path "$root/rust-core/Cargo.toml"
 # The front-end builder consumes the pinned sources and local npm dependencies.
 cd "$root"
 sdk=$(acdev --version)

@@ -2,12 +2,15 @@ import { Database } from 'bun:sqlite';
 import { chmodSync, closeSync, openSync } from 'node:fs';
 import { join } from 'node:path';
 import { AppError, defaults, defaultTitle, type Message, type Settings, type Status, type Thread, type ThreadSummary } from './domain';
+import { NativeCore } from './native-core';
 
 export class Store {
   readonly #db: Database;
+  readonly #path: string;
 
-  constructor(directory: string) {
+  constructor(directory: string, readonly core = NativeCore.forPayload(join(import.meta.dir, '../payload'))) {
     const path = join(directory, 'jan.sqlite3');
+    this.#path = path;
     closeSync(openSync(path, 'a', 0o600));
     chmodSync(path, 0o600);
     // Opening the private SQLite database and releasing it if initialization fails follows V2 T05.
@@ -104,9 +107,9 @@ export class Store {
 
   setSettings(settings: Settings) { this.writePreference('sampling', settings); }
 
-  lastModel() { return this.readPreference<string>('lastModel') ?? null; }
+  lastModel() { return this.core.selectedModel(this.#path); }
 
-  setLastModel(modelId: string) { this.writePreference('lastModel', modelId); }
+  setLastModel(modelId: string) { this.core.rememberModel(this.#path, modelId); }
 
   private readPreference<T>(key: string): T | undefined {
     const row = this.#db.query<{ value: string }, [string]>('SELECT value FROM preferences WHERE key = ?').get(key);

@@ -10,3 +10,4 @@ __pycache__/
 /upstream/jan-*.zip
 !/upstream/port-source/
 /payload/models/*.gguf
+/rust-core/target/

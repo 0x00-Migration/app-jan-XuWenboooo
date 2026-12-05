@@ -11,6 +11,7 @@ out.mkdir(exist_ok=True)
 verified = json.loads((root / "upstream/verified-source.json").read_text())
 paths = [root / name for name in ("README.md","LICENSE",".gitignore",".gitattributes",".github","app","backend","engine","frontend","licenses","probe","payload","scripts","validation","review","research")]
 paths.extend(root/"upstream"/name for name in (verified["archive"],"official-tree-49a84bd.json","verified-source.json","verify_archive.py","port-source","port-source.json"))
+paths.extend(root / "rust-core" / name for name in ("Cargo.toml", "Cargo.lock", "PROVENANCE.md", "UPSTREAM-LICENSE", "src"))
 ignore = {"node_modules","__pycache__",".jan-upstream",".git","wsl-direct","wsl-direct-confirmation","evidence",".pnpm-store",".cache","dist.pending","dist-linux.tar.gz"}
 def inputs():
     def walk(p):

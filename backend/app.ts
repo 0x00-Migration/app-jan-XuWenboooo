@@ -7,6 +7,7 @@ import { Store } from './store';
 import { budget, compareSampling, sharePreview, verifyBundledModel } from './workbench';
 import { withAbort } from './process-session.mjs';
 import { GenerationStreams } from './generation-stream';
+import { NativeCore } from './native-core';
 
 type NativeFrame = {
   id?: string;
@@ -72,10 +73,11 @@ export async function createApp(dataRoot: string, directory: string) {
     if (event !== 'engine_chunk') console.log(line);
   }
 
-  const store = new Store(data);
+  const core = NativeCore.forPayload(payload);
+  const store = new Store(data, core);
   const engine = new Engine(payload, data, log);
   const streams = new GenerationStreams();
-  const models = await bundledModels(payload).catch(error => {
+  const models = await bundledModels(payload, core, log).catch(error => {
     store.close();
     throw error;
   });

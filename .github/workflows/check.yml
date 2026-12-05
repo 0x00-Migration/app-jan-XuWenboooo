@@ -25,8 +25,8 @@ jobs:
           echo "$HOME/.acdev/bin" >> "$GITHUB_PATH"
       - name: Verify backend and build
         run: |
-          bun test backend/unit.test.ts backend/workbench.test.ts
           bash scripts/build.sh
+          bun test backend/unit.test.ts backend/workbench.test.ts
           (cd dist && sha256sum -c *.sha256)
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:

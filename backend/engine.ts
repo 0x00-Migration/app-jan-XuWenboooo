@@ -4,6 +4,7 @@ import { availableParallelism, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { AppError, type Message, type Settings } from './domain';
 import { openProcess } from './process-session.mjs';
+import { NativeCore } from './native-core';
 
 const qwenFile = 'qwen2.5-0.5b-instruct-q4_k_m.gguf';
 const processArgs = (file: string, id: string, socket: string, keyFile: string) => [
@@ -31,7 +32,7 @@ interface EngineProcess {
   finished: Promise<void>;
 }
 
-export async function bundledModels(directory: string) {
+export async function bundledModels(directory: string, core: NativeCore, log: Log) {
   const modelDir = join(directory, 'models');
   const entries = await readdir(modelDir, { withFileTypes: true }).catch(error => {
     if (error.code === 'ENOENT') return [];
@@ -45,7 +46,8 @@ export async function bundledModels(directory: string) {
       const header = Buffer.alloc(4);
       const { bytesRead } = await file.read(header, 0, header.length, 0);
       if (bytesRead !== 4 || header.toString('ascii') !== 'GGUF') continue;
-      const { size } = await file.stat();
+      const { size, architecture, tensorCount, version } = core.modelInfo(join(modelDir, entry.name));
+      log('jan_core_model_discovered', { filename: entry.name, architecture, tensorCount, version });
       models.push({
         id: entry.name === qwenFile ? 'qwen-offline' : entry.name.slice(0, -5),
         name: entry.name === qwenFile ? 'Qwen2.5-0.5B-Instruct Q4_K_M' : entry.name.slice(0, -5),

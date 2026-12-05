@@ -1,13 +1,13 @@
 # Jan for Dopame OS
 
-离线桌面移植版 `0.8.8-dopame.6`。固定上游是 Menlo Research 的 Jan 0.8.8，提交 `49a84bdeaebdfc0f36c00f252eb638f516a48432`。应用包内是 Qwen2.5‑0.5B‑Instruct Q4_K_M 和 Linux x86_64 CPU 版 llama.cpp。GGUF 内含分词器和聊天模板，模型推理使用 Bun 启动的同包服务。应用运行没有额外现场服务。
+离线桌面移植版 `0.8.8-dopame.7`。固定上游是 Menlo Research 的 Jan 0.8.8，提交 `49a84bdeaebdfc0f36c00f252eb638f516a48432`。应用包包含 Jan Rust 核心、Linux x86_64 CPU 版 llama.cpp 和 Qwen2.5‑0.5B‑Instruct Q4_K_M。原生程序 `jan-core` 使用 Jan 上游代码解析随包 GGUF，并读写上次选择的模型。模型推理由同包 llama.cpp 提供。应用运行无需额外现场服务。
 
 ## 安装
 
 在 Dopame OS x86_64 的普通桌面用户会话下，把安装包放入空目录并在该目录执行下面两条命令。安装完成后，从桌面「应用」搜索 **Jan**。CPU 需要 AVX2、FMA、F16C。安装器验证所有文件并保存稳定的版本目录。界面升级或重启沿用原应用数据目录。
 
 ```sh
-tar -xzf jan-offline-0.8.8-dopame.6-linux-x86_64.tar.gz
+tar -xzf jan-offline-0.8.8-dopame.7-linux-x86_64.tar.gz
 sh jan-offline/install.sh
 ```
 
@@ -15,12 +15,12 @@ sh jan-offline/install.sh
 
 ## 构建
 
-在 Linux x86_64 使用官方 acdev **1.2.3**、Bun 1.4.5、Python 3.11 及更高版本。若 acdev 安装在非默认目录，用 `JAN_ACDEV_BIN_DIR` 指定包含命令的目录。
+在 Linux x86_64 使用官方 acdev **1.2.3**、Bun 1.4.5、Rust 和 Cargo、C 编译器、Python 3.11 及更高版本。C 编译器用于构建 Rust 核心使用的 SQLite。若 acdev 安装在非默认目录，用 `JAN_ACDEV_BIN_DIR` 指定包含命令的目录。
 
 ```sh
 bash scripts/build.sh
 bun test backend/unit.test.ts
-(cd dist && sha256sum -c jan-offline-0.8.8-dopame.6-linux-x86_64.tar.gz.sha256)
+(cd dist && sha256sum -c jan-offline-0.8.8-dopame.7-linux-x86_64.tar.gz.sha256)
 ```
 
 构建核对 Git 树中直接复用的 21 个上游文件，使用 Bun 锁文件构建前端，由 acdev 产出桌面清单和后端，再加入安装材料。安装包随附 GGUF。用 Git 工作树或 Git bundle 构建时，构建脚本获取固定模型版本并校验 SHA‑256。首次构建需要获取锁定的前端依赖和 GGUF。已有模型可通过 `JAN_PAYLOAD_CACHE` 复用，缓存目录中的 `models/` 沿用 payload 的结构。引擎对应源码、固定版本和重编方式见 engine/。Jan 和 Qwen 模型使用 Apache‑2.0，llama.cpp 使用 MIT，并随包分发各自署名与第三方许可。
@@ -34,9 +34,13 @@ bun test backend/unit.test.ts
 
 界面显示加载、生成、停止、保存和错误状态。两遍桌面验收使用同一安装和普通用户账号。
 
-## 总管验收与官方 actions
+## 总管界面验收
 
-先从桌面打开 **Jan**，然后与真实系统总管开始新对话。按赛方 FAQ Q16–Q18，Jan 第三方窗口在独立进程中运行，系统总管通过工具目录 `apps/jan-offline` 调用动作。总管可列出目录并查看参数说明。Jan 推理使用随包本地模型，总管会话需要其自身已配置的模型服务。
+在第三方语义工具可用的 Dopame 桌面打开 **Jan**，向真实系统总管逐条提供上面的四项核心目标及合成测试数据。请总管先列出窗口，在 `app=jan-offline` 的窗口上用完整窗口引用查看具名控件，再按实际返回的元素引用点击、填写和读回。保留 `look` 和 `act` 的原始轨迹。模型状态、会话 ID、流式增量及参数可用应用日志独立核对。删除出现系统确认时，由评审现场确认指定对象。
+
+## 官方 actions 直调
+
+先从桌面打开 **Jan**。系统总管会在工具目录 `apps/jan-offline` 下看到应用动作并读取参数说明。逐项直接调用以下动作，再核对业务结果。Jan 推理使用随包本地模型，总管会话使用其自身配置的模型服务。
 
 | 核心任务 | 动作与测试输入 | 可独立核验的预期结果 |
 | --- | --- | --- |
@@ -79,7 +83,7 @@ acdev call manager apps.operate '{"app":"jan-offline","action":"list_models","ar
 
 ## 迁移改动与 AI 使用
 
-React 组件、AI SDK 聊天状态、Markdown 和 Jan 顶层流程继续使用固定上游。原 Tauri 模型管理、推理和会话宿主改为私有 Bun 后端、Unix socket 上的 llama.cpp 和 SQLite。适配文件逐项对应见 frontend/README.md 和 backend/MODULE_MAPPING.md。
+React 组件、AI SDK 聊天状态、Markdown 和 Jan 顶层流程继续使用固定上游。私有 Bun 后端承接 Tauri IPC，并启动包内 `jan-core` 和 Unix socket 上的 llama.cpp。`jan-core` 的固定上游源码、构建依赖锁定和许可证在 `rust-core/`。升级继续使用原 `jan.sqlite3`，其中保存会话、消息、采样设置和上次选择的模型。适配细节见 `frontend/README.md` 和 `backend/MODULE_MAPPING.md`。
 
 当 12 月 3 日官方镜像的应用运行环境缺少默认 ELF 加载器时，Jan 使用镜像已挂载的系统加载器启动同包引擎。镜像单独挂载持久存储时，Jan 将数据写入其 `~/.local/share/acde/storage/app-jan-offline/jan` 子目录。
 

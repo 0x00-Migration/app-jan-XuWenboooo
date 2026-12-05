@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import subprocess
 import sys
 import tarfile
 import tempfile
@@ -60,13 +61,41 @@ for rel in ("provenance.json", "build.sh", "README.md"):
     (package / "engine").mkdir(exist_ok=True)
     shutil.copyfile(root / "engine" / rel, package / "engine" / rel)
 shutil.copytree(root / "engine/sources", package / "engine/sources")
+rust_src = root / "rust-core"
+rust_package = package / "rust-core"
+shutil.copytree(rust_src / "src", rust_package / "src")
+for name in ("Cargo.toml", "Cargo.lock", "PROVENANCE.md", "UPSTREAM-LICENSE"):
+    shutil.copyfile(rust_src / name, rust_package / name)
+metadata = json.loads(subprocess.check_output([
+    "cargo", "metadata", "--locked", "--format-version", "1", "--filter-platform",
+    "x86_64-unknown-linux-gnu", "--manifest-path", str(rust_src / "Cargo.toml"),
+]))
+notices = rust_package / "third-party"
+notices.mkdir()
+for dependency in metadata["packages"]:
+    if dependency["source"] is None:
+        continue
+    source = Path(dependency["manifest_path"]).parent
+    notice = notices / f'{dependency["name"]}-{dependency["version"]}'
+    notice.mkdir()
+    (notice / "METADATA.json").write_text(json.dumps({
+        key: dependency[key] for key in ("name", "version", "license", "license_file", "repository", "source")
+    }, indent=2) + "\n")
+    for file in sorted(source.iterdir()):
+        if file.is_file() and file.name.upper().startswith(("LICENSE", "COPYING", "NOTICE", "UNLICENSE")):
+            shutil.copyfile(file, notice / file.name)
+    if license_file := dependency["license_file"]:
+        shutil.copyfile(source / license_file, notice / Path(license_file).name)
 for src, dst in (("scripts/install.sh","install.sh"),("README.md","README.md"),("LICENSE","LICENSE")):
     shutil.copyfile(root / src, package / dst)
 exe = package / "backend/payload/bin/llama-server"
+jan_core = exe.with_name("jan-core")
+shutil.copyfile(Path(os.environ["CARGO_TARGET_DIR"]) / "release/jan-core", jan_core)
 model, = (package / "backend/payload/models").glob("*.gguf")
-with exe.open("rb") as f:
-    h = f.read(20)
-assert h[:6] == b"\x7fELF\x02\x01" and int.from_bytes(h[18:20], "little") == 62
+for binary in (exe, jan_core):
+    with binary.open("rb") as f:
+        header = f.read(20)
+    assert header[:6] == b"\x7fELF\x02\x01" and int.from_bytes(header[18:20], "little") == 62, binary
 assert digest(exe) == "b35868ee68a6713b84ff12680f890ad0d96ec5369ca1f34acda5443f68873563"
 assert digest(model) == "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db"
 files = sorted(p for p in package.rglob("*") if p.is_file())
@@ -81,7 +110,7 @@ try:
             if p.is_symlink():
                 raise ValueError(rel)
             entry = tarfile.TarInfo(f"jan-offline/{rel}")
-            entry.mode = 0o755 if p == exe or rel == "install.sh" else 0o644
+            entry.mode = 0o755 if p in (exe, jan_core) or rel == "install.sh" else 0o644
             entry.size = p.stat().st_size
             with p.open("rb") as f:
                 archive.addfile(entry, f)
