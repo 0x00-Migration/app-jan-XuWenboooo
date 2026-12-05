@@ -13,6 +13,10 @@ sh jan-offline/install.sh
 
 若 Dopame OS 26.11 当前桌面的「应用」搜索没有找到 Jan，从左上角选择 **Dopame → 注销…**，确认 **注销**，重新登录同一账号，再从「应用」搜索 **Jan**。这一版桌面可能保留安装前的应用列表。重新登录会刷新列表，已安装的包无需再安装。
 
+从 `.6` 升级时，先关闭 Jan 的全部窗口，再用上面的两条命令安装 `.7`。安装完成后按上述步骤注销并重新登录同一账号，然后从「应用」搜索 Jan。桌面会话可能缓存升级前的运行时。重开后可进入原会话，核对原正文和 Parameters 中的采样设置。
+
+原生模型管理启动成功时，应用数据目录的 `jan/backend.jsonl` 记录 `jan_core_model_discovered`。本应用在公开 `20261205T020004Z` 镜像中的路径是 `~/.local/share/acde/apps/jan-offline/jan/backend.jsonl`，之前使用独立持久存储的镜像路径见下文。
+
 ## 构建
 
 在 Linux x86_64 使用官方 acdev **1.2.3**、Bun 1.4.5、Rust 和 Cargo、C 编译器、Python 3.11 及更高版本。C 编译器用于构建 Rust 核心使用的 SQLite。若 acdev 安装在非默认目录，用 `JAN_ACDEV_BIN_DIR` 指定包含命令的目录。
