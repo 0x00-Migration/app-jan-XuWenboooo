@@ -1,6 +1,6 @@
 # Jan for Dopame OS
 
-离线桌面移植版 `0.8.8-dopame.7`。固定上游是 Menlo Research 的 Jan 0.8.8，提交 `49a84bdeaebdfc0f36c00f252eb638f516a48432`。应用包包含 Jan Rust 核心、Linux x86_64 CPU 版 llama.cpp 和 Qwen2.5‑0.5B‑Instruct Q4_K_M。原生程序 `jan-core` 使用 Jan 上游代码解析随包 GGUF，并读写上次选择的模型。模型推理由同包 llama.cpp 提供。应用运行无需额外现场服务。
+离线桌面移植版 `0.8.8-dopame.7`。源码固定在 Menlo Research 的 Jan 主线提交 `49a84bdeaebdfc0f36c00f252eb638f516a48432`，上游 `v0.8.8` 发布标签指向 `a7752d5`。应用包包含 Jan 原生模型管理程序、Linux x86_64 CPU 版 llama.cpp 和 Qwen2.5‑0.5B‑Instruct Q4_K_M。原生程序 `jan-core` 使用 Jan 上游代码解析随包 GGUF，并读写上次选择的模型。模型推理由同包 llama.cpp 提供。应用运行无需额外现场服务。
 
 ## 安装
 
