@@ -2,7 +2,7 @@
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 build=${1:?Linux build directory required}
-sdk=${JAN_ACDEV_BIN_DIR:?acdev 1.2.3 bin required}
+sdk=${JAN_ACDEV_BIN_DIR:?acdev 1.2.3-ces.7 bin required}
 id=${2:?unused run ID required}
 cd "$root"
 sha=$(git -c "safe.directory=$root" rev-parse HEAD)

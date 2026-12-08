@@ -11,7 +11,7 @@ cargo build --locked --release --manifest-path "$root/rust-core/Cargo.toml"
 cd "$root"
 sdk=$(acdev --version)
 printf '%s\n' "$sdk"
-if [[ ! $sdk =~ (^|[[:space:]])1\.2\.3([[:space:]]|$) ]]; then echo "acdev 1.2.3 is required" >&2; exit 1; fi
+if [[ ! $sdk =~ (^|[[:space:]])1\.2\.3-ces\.7([[:space:]]|$) ]]; then echo "acdev 1.2.3-ces.7 is required" >&2; exit 1; fi
 if [[ ${JAN_USE_BUILT_WEB:-0} != 1 ]]; then
   python3 scripts/prepare_assets.py
   (
