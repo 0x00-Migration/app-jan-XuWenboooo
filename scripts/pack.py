@@ -12,7 +12,7 @@ import tarfile
 import tempfile
 
 root = Path(__file__).resolve().parents[1]
-package, out = map(Path, sys.argv[1:])
+package, out, native = map(Path, sys.argv[1:])
 
 def digest(path):
     with path.open("rb") as stream:
@@ -53,6 +53,8 @@ if not (package / "backend/payload" / model_rel).is_file():
     target.parent.mkdir(exist_ok=True)
     copy_payload(root / "payload" / model_rel, target)
 shutil.copytree(root / "licenses", package / "licenses")
+shutil.copytree(native / "lib", package / "backend/payload/lib")
+shutil.copytree(native / "licenses", package / "licenses/native-runtime")
 shutil.copyfile(root / "frontend/THIRD_PARTY_NOTICES.txt", package / "licenses/FRONTEND-NOTICES.txt")
 for name in ("backend/MODULE_MAPPING.md", "frontend/README.md"):
     (package / name).parent.mkdir(exist_ok=True)
@@ -90,7 +92,9 @@ for src, dst in (("scripts/install.sh","install.sh"),("README.md","README.md"),(
     shutil.copyfile(root / src, package / dst)
 exe = package / "backend/payload/bin/llama-server"
 jan_core = exe.with_name("jan-core")
+loader = exe.parent.parent / "lib/ld-linux-x86-64.so.2"
 shutil.copyfile(Path(os.environ["CARGO_TARGET_DIR"]) / "release/jan-core", jan_core)
+jan_core.chmod(0o755)
 model, = (package / "backend/payload/models").glob("*.gguf")
 for binary in (exe, jan_core):
     with binary.open("rb") as f:
@@ -98,6 +102,7 @@ for binary in (exe, jan_core):
     assert header[:6] == b"\x7fELF\x02\x01" and int.from_bytes(header[18:20], "little") == 62, binary
 assert digest(exe) == "b35868ee68a6713b84ff12680f890ad0d96ec5369ca1f34acda5443f68873563"
 assert digest(model) == "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db"
+subprocess.run(["bash", str(root / "scripts/check-native-runtime.sh"), str(exe.parent.parent)], check=True)
 files = sorted(p for p in package.rglob("*") if p.is_file())
 sums = package / "CONTENTS.sha256"
 sums.write_text("".join(f"{digest(p)}  {p.relative_to(package).as_posix()}\n" for p in files))
@@ -110,7 +115,7 @@ try:
             if p.is_symlink():
                 raise ValueError(rel)
             entry = tarfile.TarInfo(f"jan-offline/{rel}")
-            entry.mode = 0o755 if p in (exe, jan_core) or rel == "install.sh" else 0o644
+            entry.mode = 0o755 if p in (exe, jan_core, loader) or rel == "install.sh" else 0o644
             entry.size = p.stat().st_size
             with p.open("rb") as f:
                 archive.addfile(entry, f)

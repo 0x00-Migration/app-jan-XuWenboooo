@@ -1,19 +1,19 @@
 # Jan for Dopame OS
 
-离线桌面移植版 `0.8.8-dopame.7`。源码固定在 Menlo Research 的 Jan 主线提交 `49a84bdeaebdfc0f36c00f252eb638f516a48432`，上游 `v0.8.8` 发布标签指向 `a7752d5`。应用包包含 Jan 原生模型管理程序、Linux x86_64 CPU 版 llama.cpp 和 Qwen2.5‑0.5B‑Instruct Q4_K_M。原生程序 `jan-core` 使用 Jan 上游代码解析随包 GGUF，并读写上次选择的模型。模型推理由同包 llama.cpp 提供。应用运行无需额外现场服务。
+离线桌面移植版 `0.8.8-dopame.7.1`。源码固定在 Menlo Research 的 Jan 主线提交 `49a84bdeaebdfc0f36c00f252eb638f516a48432`，上游 `v0.8.8` 发布标签指向 `a7752d5`。应用包包含 Jan 原生模型管理程序、Linux x86_64 CPU 版 llama.cpp 和 Qwen2.5‑0.5B‑Instruct Q4_K_M。原生程序 `jan-core` 使用 Jan 上游代码解析随包 GGUF，并读写上次选择的模型。模型推理由同包 llama.cpp 提供。原生程序和推理引擎共用随包 ELF 加载器及运行库。评测镜像 `20261205T020004Z` 与 `20261205T104051Z-reexported` 使用同一个安装包和安装步骤。
 
 ## 安装
 
 在 Dopame OS x86_64 的普通桌面用户会话下，把安装包放入空目录并在该目录执行下面两条命令。安装完成后，从桌面「应用」搜索 **Jan**。CPU 需要 AVX2、FMA、F16C。安装器验证所有文件并保存稳定的版本目录。界面升级或重启沿用原应用数据目录。
 
 ```sh
-tar -xzf jan-offline-0.8.8-dopame.7-linux-x86_64.tar.gz
+tar -xzf jan-offline-0.8.8-dopame.7.1-linux-x86_64.tar.gz
 sh jan-offline/install.sh
 ```
 
 若 Dopame OS 26.11 当前桌面的「应用」搜索没有找到 Jan，从左上角选择 **Dopame → 注销…**，确认 **注销**，重新登录同一账号，再从「应用」搜索 **Jan**。这一版桌面可能保留安装前的应用列表。重新登录会刷新列表，已安装的包无需再安装。
 
-从 `.6` 升级时，先关闭 Jan 的全部窗口，再用上面的两条命令安装 `.7`。安装完成后按上述步骤注销并重新登录同一账号，然后从「应用」搜索 Jan。桌面会话可能缓存升级前的运行时。重开后可进入原会话，核对原正文和 Parameters 中的采样设置。
+从已安装版本升级时，先关闭 Jan 的全部窗口，再用上面的两条命令安装。安装完成后按上述步骤注销并重新登录同一账号，然后从「应用」搜索 Jan。桌面会话可能缓存升级前的运行时。重开后可进入原会话，核对原正文和 Parameters 中的采样设置。
 
 原生模型管理启动成功时，应用数据目录的 `jan/backend.jsonl` 记录 `jan_core_model_discovered`。本应用在公开 `20261205T020004Z` 镜像中的路径是 `~/.local/share/acde/apps/jan-offline/jan/backend.jsonl`，之前使用独立持久存储的镜像路径见下文。
 
@@ -24,10 +24,12 @@ sh jan-offline/install.sh
 ```sh
 bash scripts/build.sh
 bun test backend/unit.test.ts
-(cd dist && sha256sum -c jan-offline-0.8.8-dopame.7-linux-x86_64.tar.gz.sha256)
+(cd dist && sha256sum -c jan-offline-0.8.8-dopame.7.1-linux-x86_64.tar.gz.sha256)
 ```
 
 构建核对 Git 树中直接复用的 21 个上游文件，使用 Bun 锁文件构建前端，由 acdev 产出桌面清单和后端，再加入安装材料。安装包随附 GGUF。用 Git 工作树或 Git bundle 构建时，构建脚本获取固定模型版本并校验 SHA‑256。首次构建需要获取锁定的前端依赖和 GGUF。已有模型可通过 `JAN_PAYLOAD_CACHE` 复用，缓存目录中的 `models/` 沿用 payload 的结构。引擎对应源码、固定版本和重编方式见 engine/。Jan 和 Qwen 模型使用 Apache‑2.0，llama.cpp 使用 MIT，并随包分发各自署名与第三方许可。
+
+构建还读取固定摘要的 Ubuntu 24.04 amd64 运行库包，可通过 `JAN_NATIVE_PACKAGE_CACHE` 复用这些 deb。打包前检查两个 ELF 程序的动态库实际解析到随包目录，并运行 Rust GGUF 解析和 llama.cpp 版本探针。发行来源和许可见 [NATIVE-RUNTIME.md](licenses/NATIVE-RUNTIME.md)。
 
 ## 核心四项的桌面复验
 

@@ -2,7 +2,7 @@
 
 交付为原字节 Qwen2.5-0.5B-Instruct Q4_K_M 和未修改 llama.cpp 源码编出的 Linux x86_64 `llama-server`。分词器和 ChatML 模板随 GGUF，由引擎本地读取。模型 SHA-256 取自 Qwen 官方仓库固定修订的 LFS 元数据。引擎源码是 PyPI 发布包内的固定提交，模型、ELF 及源码归档的路径、大小、SHA-256 和上游链接见 [provenance.json](provenance.json)。
 
-运行需要 CPU 指令 SSE4.2、F16C、FMA、BMI2、AVX 和 AVX2。二进制内置 CPU GGML 与 llama.cpp，链接目标系统的 `libstdc++.so.6`、`libm.so.6`、`libgcc_s.so.1` 和 `libc.so.6`。官方 Dopame OS 2026.11.22 的早期独立探针已在隔离网命名空间中用同一组 SHA-256 观察到这些 CPU 指令、成功解析的动态库、模型加载和流式生成。当前安装包仍以正式来宾的整包逐项记录为准。
+运行需要 CPU 指令 SSE4.2、F16C、FMA、BMI2、AVX 和 AVX2。二进制内置 CPU GGML 与 llama.cpp，动态依赖 `libstdc++.so.6`、`libm.so.6`、`libgcc_s.so.1` 和 `libc.so.6`。安装版通过包内加载器解析同目录的运行库。 [运行库来源](../licenses/NATIVE-RUNTIME.md)
 
 ## 完整性与重编
 

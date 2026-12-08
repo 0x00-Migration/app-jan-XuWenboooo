@@ -39,4 +39,5 @@ cp backend/process-session.mjs "$stage/app/"
 # The release client is already bundled. acdev constructs its native application manifest and backend.
 echo '<!doctype html><title>Jan</title><main id="root"></main>' > "$stage/app/index.html"
 (cd "$stage/app" && acdev check . && acdev build . --out "$stage/compiled")
-python3 scripts/pack.py "$stage/compiled" "$out"
+bash scripts/stage-native-runtime.sh "$stage/runtime" "${JAN_NATIVE_PACKAGE_CACHE:-$stage/native-cache}"
+python3 scripts/pack.py "$stage/compiled" "$out" "$stage/runtime"
