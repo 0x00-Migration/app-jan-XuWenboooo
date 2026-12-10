@@ -19,7 +19,7 @@ sh jan-offline/install.sh
 
 ## 构建
 
-在 Linux x86_64 使用官方 acdev **1.2.3**、Bun 1.4.5、Rust 和 Cargo、C 编译器、Python 3.11 及更高版本。C 编译器用于构建 Rust 核心使用的 SQLite。若 acdev 安装在非默认目录，用 `JAN_ACDEV_BIN_DIR` 指定包含命令的目录。
+在 Linux x86_64 使用官方 acdev **1.2.3-ces.11** 或 **1.2.3-ces.7**、Bun 1.4.5、Rust 和 Cargo、C 编译器、Python 3.11 及更高版本。C 编译器用于构建 Rust 核心使用的 SQLite。若 acdev 安装在非默认目录，用 `JAN_ACDEV_BIN_DIR` 指定包含命令的目录。
 
 ```sh
 bash scripts/build.sh
