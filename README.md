@@ -19,11 +19,11 @@ sh jan-offline/install.sh
 
 ## 构建
 
-在 Linux x86_64 使用官方 acdev **1.2.3-ces.11** 或 **1.2.3-ces.7**、Bun 1.4.5、Rust 和 Cargo、C 编译器、Python 3.11 及更高版本。C 编译器用于构建 Rust 核心使用的 SQLite。若 acdev 安装在非默认目录，用 `JAN_ACDEV_BIN_DIR` 指定包含命令的目录。
+在 Linux x86_64 使用官方 acdev **1.2.3-ces.11**、Bun 1.4.5、Rust 和 Cargo、C 编译器、Python 3.11 及更高版本。C 编译器用于构建 Rust 核心使用的 SQLite。若 acdev 安装在非默认目录，用 `JAN_ACDEV_BIN_DIR` 指定包含命令的目录。GitHub Actions 从赛方下载地址获取 CES.11，按 `.github/ces-11.sha256` 校验安装脚本和归档，使用相同的构建入口。
 
 ```sh
 bash scripts/build.sh
-bun test backend/unit.test.ts
+bun test backend/unit.test.ts backend/workbench.test.ts
 (cd dist && sha256sum -c jan-offline-0.8.8-dopame.7.1-linux-x86_64.tar.gz.sha256)
 ```
 

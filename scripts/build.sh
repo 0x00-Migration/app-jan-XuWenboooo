@@ -5,16 +5,16 @@ export PATH="${JAN_ACDEV_BIN_DIR:-$HOME/.acdev/bin}:$PATH:/opt/dopame-lab/bin"
 export TZ=UTC LC_ALL=C.UTF-8
 out=$(realpath -m "${1:-$root/dist}")
 mkdir -p "$out"
+sdk=$(acdev --version)
+printf '%s\n' "$sdk"
+if [[ ! $sdk =~ (^|[[:space:]])1\.2\.3-ces\.11([[:space:]]|$) ]]; then
+  echo "acdev version 1.2.3-ces.11 is required" >&2
+  exit 1
+fi
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$root/rust-core/target}"
 cargo build --locked --release --manifest-path "$root/rust-core/Cargo.toml"
 # The front-end builder consumes the pinned sources and local npm dependencies.
 cd "$root"
-sdk=$(acdev --version)
-printf '%s\n' "$sdk"
-if [[ ! $sdk =~ (^|[[:space:]])1\.2\.3-ces\.(7|11)([[:space:]]|$) ]]; then
-  echo "acdev version 1.2.3-ces.7 or 1.2.3-ces.11 is required" >&2
-  exit 1
-fi
 if [[ ${JAN_USE_BUILT_WEB:-0} != 1 ]]; then
   python3 scripts/prepare_assets.py
   (
