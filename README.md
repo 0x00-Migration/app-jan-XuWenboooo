@@ -15,7 +15,7 @@ sh jan-offline/install.sh
 
 从已安装版本升级时，先关闭 Jan 的全部窗口，再用上面的两条命令安装。安装完成后按上述步骤注销并重新登录同一账号，然后从「应用」搜索 Jan。桌面会话可能缓存升级前的运行时。重开后可进入原会话，核对原正文和 Parameters 中的采样设置。
 
-原生模型管理启动成功时，应用数据目录的 `jan/backend.jsonl` 记录 `jan_core_model_discovered`。本应用在公开 `20261205T020004Z` 镜像中的路径是 `~/.local/share/acde/apps/jan-offline/jan/backend.jsonl`，之前使用独立持久存储的镜像路径见下文。
+原生模型管理启动成功时，应用数据目录的 `jan/backend.jsonl` 记录 `jan_core_model_discovered`。在公开的 CES.11 `20261209-1` 镜像中，当前普通用户可在 `~/.local/share/acde/apps/jan-offline/jan/backend.jsonl` 读取这条记录。
 
 ## 构建
 
@@ -36,7 +36,7 @@ bun test backend/unit.test.ts backend/workbench.test.ts
 1. 用应用列表的 **Jan** 打开应用，点击 **Model Hub**。找到 **Qwen2.5-0.5B-Instruct Q4_K_M**，点击 **Load**，等按钮显示 **Loaded**，页首模型状态显示 **loaded**。
 2. 在 **Model Hub** 加载模型后，按 **New Chat → Parameters** 进入聊天页并打开参数面板。窄窗口中，**Parameters** 位于输入区左下角，以滑块图标显示，辅助名称为 **Sampling parameters**。将 **Max Output Tokens** 设为 96，点击 **Save**，确认显示 **Saved**。在 **Ask Jan anything** 输入「List the integers from 1 to 100 slowly, separated by commas. Do not add any explanation.」，通过 **Send message** 发送。在 **Response complete** 前阅读至少两次正文增长。另将上限提高到 512，点击 **Save** 并确认显示 **Saved**，发送长请求，在文字出现后点击 **Stop generation**。页面显示 **Generation stopped** 后发送新消息，核对仍能回复。
 3. 新建两个会话并输入不同的标记。打开会话的 **…** 菜单，用 **Rename** 提交一个新标题，用 **Delete** 和确认对话框删除另一个。保存一项采样设置，关闭最后一个 Jan 窗口，再从应用列表打开，核对名称、消息和设置，以及被删除的会话已消失。
-4. 打开 **Parameters**，设置 **Temperature** 和 **Max Output Tokens**，点 **Save**。用相同提示和温度分别测试 7 和 17 的上限。引擎返回的槽参数和实际 token 用量保存在应用数据目录的 `jan/backend.jsonl`。日志通常位于 `~/.local/share/acde/storage/app-jan-offline/jan/backend.jsonl`。按同一个 `generationId` 比对 `engine_slot_parameters` 的实收参数和 `generation_finished` 的实际用量。两遍使用同一安装和账号。第一遍退出前保存参数。完全关闭后，第二遍先在 **Model Hub** 重新 **Load** 模型，等状态就绪，再从 **Recent conversations** 打开首轮的保留会话，核对正文与保存的参数后继续生成。
+4. 打开 **Parameters**，设置 **Temperature** 和 **Max Output Tokens**，点 **Save**。用相同提示和温度分别测试 7 和 17 的上限。引擎返回的槽参数和实际 token 用量保存在应用数据目录的 `jan/backend.jsonl`。在 CES.11 `20261209-1` 镜像上，日志位于 `~/.local/share/acde/apps/jan-offline/jan/backend.jsonl`。按同一个 `generationId` 比对 `engine_slot_parameters` 的实收参数和 `generation_finished` 的实际用量。两遍使用同一安装和账号。第一遍退出前保存参数。完全关闭后，第二遍先在 **Model Hub** 重新 **Load** 模型，等状态就绪，再从 **Recent conversations** 打开首轮的保留会话，核对正文与保存的参数后继续生成。
 
 界面显示加载、生成、停止、保存和错误状态。两遍桌面验收使用同一安装和普通用户账号。
 
@@ -53,7 +53,7 @@ bun test backend/unit.test.ts backend/workbench.test.ts
 | J1 看到随包的模型并加载 | `list_models` 传 `{}`，从结果取 `modelId`；`load_model` 输入该值 `qwen-offline`，再查询模型清单。 | 清单显示 Qwen2.5‑0.5B‑Instruct Q4_K_M，加载返回 `ready`，再次查询的 `loaded` 为 `true`。 |
 | J2 发消息，回复流式出现 | `send_message` 向保留会话 ID 发送「What is the capital of France? Answer in one short English sentence.」，完成后用 `read_conversation` 输入同一 ID。 | 生成时有更新，回执 `updates` 至少为 2。最终回复含 Paris，读回原文和同一回复。 |
 | J3 新建、重命名、删除会话 | `create_conversation` 分别新建「Jan 验收保留 R9K2」「Jan 验收待删 R9K2」。`rename_conversation` 将保留 ID 改为「Jan 验收已改名 R9K2」，先用 `read_conversation` 核实待删 ID 的标题，再用 `delete_conversation` 删除该 ID，随后分别读回两个 ID。 | 两次创建返回不同 ID，改名动作和后续查询均显示新标题。删除只作用于第二个 ID，返回 `deleted: true`，随后查询该 ID 报不存在。保留会话的正文仍在。 |
-| J4 调整温度等参数后生效 | `set_sampling` 设置 `{"temperature":0.31,"max_tokens":17}`，再用 `send_message` 在保留 ID 发送「List ten fruits in English and give one sentence about each.」。 | `read_conversation` 读回 0.31 和 17。应用数据目录里的 `jan/backend.jsonl` 中，同一次生成的引擎槽实收温度约为 0.31、上限 17，长回复在上限达到时以 `length` 结束。 |
+| J4 调整温度等参数后生效 | `apps/jan-offline/set_sampling` 设置 `{"temperature":0.31,"max_tokens":17}`，再用 `apps/jan-offline/send_message` 在保留 ID 发送「List ten fruits in English and give one sentence about each.」。 | `apps/jan-offline/read_conversation` 读回 0.31 和 17。应用数据目录里的 `jan/backend.jsonl` 中，同一次生成的引擎槽实收温度约为 0.31、上限 17，长回复在上限达到时以 `length` 结束。 |
 
 先把下面这段任务交给总管。重复验收时使用新的标题后缀。后续只传本次创建时返回的真实 ID。
 
